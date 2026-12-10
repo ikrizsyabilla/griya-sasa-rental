@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "645718636802",
+    "project_id": "griya-sasa",
+    "storage_bucket": "griya-sasa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:645718636802:android:e51f034a51d2e389346a1b",
+        "android_client_info": {
+          "package_name": "id.ac.uinjambi.si5c.griya_sasa_rental"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBR0l0kNtRG65PntNZwQDbFdRWHfOAuXM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
