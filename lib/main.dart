@@ -23,6 +23,11 @@ class GriyaSasaApp extends StatelessWidget {
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: maroon),
         scaffoldBackgroundColor: const Color(0xFFFDFAEE), // krem, sama dengan blog
+        appBarTheme: const AppBarTheme(
+          backgroundColor: maroon,
+          foregroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+        ),
         inputDecorationTheme: const InputDecorationTheme(
           border: OutlineInputBorder(),
         ),
