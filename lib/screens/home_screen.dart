@@ -1,7 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
+import '../widgets/cart_button.dart';
 import 'catalog_screen.dart';
 
 /// Beranda: sapaan pengguna + katalog baju dari REST API.
@@ -15,10 +18,14 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Griya Sasa'),
         actions: [
+          const CartButton(),
           IconButton(
             tooltip: 'Keluar',
             icon: const Icon(Icons.logout),
-            onPressed: auth.signOut, // AuthGate otomatis kembali ke Login
+            onPressed: () {
+              context.read<CartProvider>().clear(); // kosongkan keranjang
+              auth.signOut(); // AuthGate otomatis kembali ke Login
+            },
           ),
         ],
       ),

@@ -1,22 +1,65 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/product.dart';
+import '../providers/cart_provider.dart';
 import '../utils/formatters.dart';
+import '../widgets/cart_button.dart';
 import '../widgets/product_image.dart';
+import 'cart_screen.dart';
 
-/// Halaman detail baju: gambar, nama, kategori, harga, ukuran, stok, deskripsi.
-class ProductDetailScreen extends StatelessWidget {
+/// Halaman detail baju: gambar, harga, stok, pilihan ukuran, deskripsi,
+/// dan tombol Tambah ke Keranjang.
+class ProductDetailScreen extends StatefulWidget {
   final Product product;
 
   const ProductDetailScreen({super.key, required this.product});
 
   @override
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  late String _size;
+
+  @override
+  void initState() {
+    super.initState();
+    _size = widget.product.sizes.isNotEmpty ? widget.product.sizes.first : '-';
+  }
+
+  void _addToCart() {
+    final product = widget.product;
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    context.read<CartProvider>().add(product, _size);
+
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('${product.name} (ukuran $_size) masuk keranjang.'),
+        action: SnackBarAction(
+          label: 'LIHAT',
+          onPressed: () => navigator.push(
+            MaterialPageRoute(builder: (_) => const CartScreen()),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     const maroon = Color(0xFF7B2D26);
+    final product = widget.product;
     final soldOut = product.stock <= 0;
 
     return Scaffold(
-      appBar: AppBar(title: Text(product.name)),
+      appBar: AppBar(
+        title: Text(product.name),
+        actions: const [CartButton()],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
@@ -88,7 +131,7 @@ class ProductDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 20),
                       const Text(
-                        'Ukuran tersedia',
+                        'Pilih ukuran',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
@@ -97,7 +140,11 @@ class ProductDetailScreen extends StatelessWidget {
                         runSpacing: 8,
                         children: [
                           for (final size in product.sizes)
-                            Chip(label: Text(size)),
+                            ChoiceChip(
+                              label: Text(size),
+                              selected: _size == size,
+                              onSelected: (_) => setState(() => _size = size),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 20),
@@ -119,16 +166,7 @@ class ProductDetailScreen extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: FilledButton.icon(
-            onPressed: soldOut
-                ? null
-                : () {
-                    // Keranjang (Provider) dibuat di tahap berikutnya.
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Keranjang akan aktif di tahap berikutnya.'),
-                      ),
-                    );
-                  },
+            onPressed: soldOut ? null : _addToCart,
             icon: const Icon(Icons.add_shopping_cart),
             label: Text(soldOut ? 'Stok Habis' : 'Tambah ke Keranjang'),
           ),

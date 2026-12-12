@@ -1,13 +1,21 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'firebase_options.dart'; // dibuat otomatis oleh: flutterfire configure
+import 'providers/cart_provider.dart';
 import 'screens/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const GriyaSasaApp());
+  runApp(
+    // CartProvider dipasang di puncak aplikasi agar bisa diakses semua layar.
+    ChangeNotifierProvider(
+      create: (_) => CartProvider(),
+      child: const GriyaSasaApp(),
+    ),
+  );
 }
 
 class GriyaSasaApp extends StatelessWidget {
