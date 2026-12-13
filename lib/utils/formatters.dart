@@ -8,3 +8,10 @@ String formatRupiah(int value) {
     decimalDigits: 0,
   ).format(value);
 }
+
+/// Contoh: 12/12/2026
+String formatDate(DateTime date) => DateFormat('dd/MM/yyyy').format(date);
+
+/// Contoh: 12/12/2026 14:30
+String formatDateTime(DateTime date) =>
+    DateFormat('dd/MM/yyyy HH:mm').format(date);

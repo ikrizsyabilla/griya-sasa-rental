@@ -6,6 +6,7 @@ import '../providers/cart_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/product_image.dart';
 import '../widgets/state_message.dart';
+import 'checkout_screen.dart';
 
 /// Halaman keranjang: ubah durasi sewa, hapus item, lihat total harga.
 class CartScreen extends StatelessWidget {
@@ -158,14 +159,9 @@ class _CheckoutBar extends StatelessWidget {
                 ),
               ),
               FilledButton(
-                onPressed: () {
-                  // Form checkout dibuat di tahap berikutnya.
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Form checkout dibuat di tahap berikutnya.'),
-                    ),
-                  );
-                },
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const CheckoutScreen()),
+                ),
                 child: const Text('Checkout'),
               ),
             ],
