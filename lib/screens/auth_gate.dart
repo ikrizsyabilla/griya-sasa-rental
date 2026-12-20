@@ -1,13 +1,24 @@
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import 'admin_screen.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
 
-/// Penentu halaman awal berdasarkan status login (manajemen sesi otomatis).
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
+
+  Future<bool> _isAdmin(String uid) async {
+    final document = await FirebaseFirestore.instance
+        .collection('admin')
+        .doc(uid)
+        .get();
+
+    return document.data()?['role'] == 'admin';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,13 +27,75 @@ class AuthGate extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
           );
         }
-        if (snapshot.hasData) {
-          return const HomeScreen(); // sudah login -> Beranda
+
+        if (snapshot.hasError) {
+          return const Scaffold(
+            body: Center(
+              child: Text('Terjadi kesalahan saat memeriksa login.'),
+            ),
+          );
         }
-        return const LoginScreen(); // belum login -> Login
+
+        final user = snapshot.data;
+
+        // Belum login: tampilkan halaman login pelanggan.
+        if (user == null) {
+          return const LoginScreen();
+        }
+
+        // Periksa role akun dari Firestore.
+        return FutureBuilder<bool>(
+          future: _isAdmin(user.uid),
+          builder: (context, roleSnapshot) {
+            if (roleSnapshot.connectionState ==
+                ConnectionState.waiting) {
+              return const Scaffold(
+                body: Center(
+                  child: CircularProgressIndicator(),
+                ),
+              );
+            }
+
+            if (roleSnapshot.hasError) {
+              return Scaffold(
+                body: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Gagal memeriksa akses akun.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: () {
+                            AuthService().signOut();
+                          },
+                          child: const Text('Keluar'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            // Akun Admin masuk ke dashboard Admin.
+            if (roleSnapshot.data == true) {
+              return const AdminScreen();
+            }
+
+            // Akun pelanggan masuk ke halaman pelanggan.
+            return const HomeScreen();
+          },
+        );
       },
     );
   }

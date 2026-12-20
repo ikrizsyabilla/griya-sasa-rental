@@ -1,6 +1,8 @@
+
 import 'dart:convert';
 
-/// Satu baris barang di dalam pesanan (salinan data saat checkout).
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class OrderItem {
   final String name;
   final String size;
@@ -31,8 +33,6 @@ class OrderItem {
       );
 }
 
-/// Data transaksi sewa. toMap()/fromMap() disiapkan untuk penyimpanan
-/// database (sqflite) pada tahap riwayat transaksi.
 class Order {
   final String code;
   final DateTime createdAt;
@@ -64,13 +64,13 @@ class Order {
     required this.status,
   });
 
-  /// Kode transaksi dari waktu, contoh: GS261212090503
   static String generateCode(DateTime t) {
     String two(int n) => n.toString().padLeft(2, '0');
     return 'GS${two(t.year % 100)}${two(t.month)}${two(t.day)}'
         '${two(t.hour)}${two(t.minute)}${two(t.second)}';
   }
 
+  // Format untuk SQLite.
   Map<String, dynamic> toMap() => {
         'code': code,
         'created_at': createdAt.toIso8601String(),
@@ -99,9 +99,61 @@ class Order {
         paymentMethod: map['payment_method'] as String,
         note: (map['note'] ?? '') as String,
         items: (jsonDecode(map['items'] as String) as List)
-            .map((e) => OrderItem.fromJson(e as Map<String, dynamic>))
+            .map((e) => OrderItem.fromJson(
+                  Map<String, dynamic>.from(e as Map),
+                ))
             .toList(),
         total: (map['total'] as num).toInt(),
         status: map['status'] as String,
       );
+
+  // Format untuk Cloud Firestore.
+  Map<String, dynamic> toFirestore(String userId) => {
+        'user_id': userId,
+        'code': code,
+        'created_at': Timestamp.fromDate(createdAt),
+        'customer_name': customerName,
+        'phone': phone,
+        'start_date': Timestamp.fromDate(startDate),
+        'address': address,
+        'id_type': idType,
+        'id_number': idNumber,
+        'payment_method': paymentMethod,
+        'note': note,
+        'items': items.map((e) => e.toJson()).toList(),
+        'total': total,
+        'status': status,
+      };
+
+  factory Order.fromFirestore(Map<String, dynamic> map) {
+    DateTime readDate(dynamic value) {
+      if (value is Timestamp) return value.toDate();
+      if (value is DateTime) return value;
+      return DateTime.parse(value.toString());
+    }
+
+    final rawItems = map['items'];
+    final List<dynamic> itemList =
+        rawItems is String ? jsonDecode(rawItems) as List : rawItems as List;
+
+    return Order(
+      code: map['code'] as String,
+      createdAt: readDate(map['created_at']),
+      customerName: map['customer_name'] as String,
+      phone: map['phone'] as String,
+      startDate: readDate(map['start_date']),
+      address: map['address'] as String,
+      idType: map['id_type'] as String,
+      idNumber: map['id_number'] as String,
+      paymentMethod: map['payment_method'] as String,
+      note: (map['note'] ?? '') as String,
+      items: itemList
+          .map((e) => OrderItem.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ))
+          .toList(),
+      total: (map['total'] as num).toInt(),
+      status: map['status'] as String,
+    );
+  }
 }

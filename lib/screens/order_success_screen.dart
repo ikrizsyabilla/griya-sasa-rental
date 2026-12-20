@@ -3,11 +3,17 @@ import 'package:flutter/material.dart';
 import '../models/order.dart';
 import '../utils/formatters.dart';
 
-/// Bukti pemesanan setelah checkout berhasil.
+/// Bukti pemesanan setelah checkout, juga dipakai sebagai detail transaksi
+/// saat dibuka dari halaman Riwayat (fromHistory = true).
 class OrderSuccessScreen extends StatelessWidget {
   final Order order;
+  final bool fromHistory;
 
-  const OrderSuccessScreen({super.key, required this.order});
+  const OrderSuccessScreen({
+    super.key,
+    required this.order,
+    this.fromHistory = false,
+  });
 
   /// Menyamarkan nomor identitas: hanya 4 digit terakhir yang terlihat.
   String _maskedId(String id) {
@@ -19,8 +25,8 @@ class OrderSuccessScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bukti Pemesanan'),
-        automaticallyImplyLeading: false,
+        title: Text(fromHistory ? 'Detail Transaksi' : 'Bukti Pemesanan'),
+        automaticallyImplyLeading: fromHistory,
       ),
       body: Center(
         child: ConstrainedBox(
@@ -28,17 +34,19 @@ class OrderSuccessScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Icon(Icons.check_circle, size: 80, color: Colors.green[700]),
-              const SizedBox(height: 12),
-              Text(
-                'Pesanan berhasil dibuat!',
-                textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+              if (!fromHistory) ...[
+                Icon(Icons.check_circle, size: 80, color: Colors.green[700]),
+                const SizedBox(height: 12),
+                Text(
+                  'Pesanan berhasil dibuat!',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+              ],
               const Text('Kode transaksi', textAlign: TextAlign.center),
               SelectableText(
                 order.code,
@@ -120,26 +128,30 @@ class OrderSuccessScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              const Text(
-                'Admin Griya Sasa akan menghubungi Anda melalui WhatsApp '
-                'untuk konfirmasi pesanan dan pembayaran.',
-                textAlign: TextAlign.center,
-              ),
+              if (!fromHistory) ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'Admin Griya Sasa akan menghubungi Anda melalui WhatsApp '
+                  'untuk konfirmasi pesanan dan pembayaran.',
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ],
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: () =>
-                Navigator.of(context).popUntil((route) => route.isFirst),
-            child: const Text('Kembali ke Beranda'),
-          ),
-        ),
-      ),
+      bottomNavigationBar: fromHistory
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: FilledButton(
+                  onPressed: () =>
+                      Navigator.of(context).popUntil((route) => route.isFirst),
+                  child: const Text('Kembali ke Beranda'),
+                ),
+              ),
+            ),
     );
   }
 }

@@ -6,6 +6,7 @@ import '../providers/cart_provider.dart';
 import '../services/auth_service.dart';
 import '../widgets/cart_button.dart';
 import 'catalog_screen.dart';
+import 'history_screen.dart';
 
 /// Beranda: sapaan pengguna + katalog baju dari REST API.
 class HomeScreen extends StatelessWidget {
@@ -18,6 +19,13 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Griya Sasa'),
         actions: [
+          IconButton(
+            tooltip: 'Riwayat transaksi',
+            icon: const Icon(Icons.receipt_long_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const HistoryScreen()),
+            ),
+          ),
           const CartButton(),
           IconButton(
             tooltip: 'Keluar',
